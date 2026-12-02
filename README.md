@@ -120,6 +120,9 @@ Console SQL :
 docker compose exec fidelity-db psql -U fidelity -d fidelity
 ```
 
+### Données locales Fidelity
+
+La migration crée le schéma au démarrage. Pour charger aussi les données de démonstration de Lille, démarre l'application avec le profil `local` : `./mvnw spring-boot:run -Dspring-boot.run.profiles=local` (ou `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local` sous Windows).
 
 ---
 
