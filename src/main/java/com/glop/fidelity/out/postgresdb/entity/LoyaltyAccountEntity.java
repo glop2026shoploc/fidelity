@@ -40,6 +40,12 @@ public class LoyaltyAccountEntity {
 
     protected LoyaltyAccountEntity() { }
 
+    public LoyaltyAccountEntity(UUID clientId, UUID cityId, String qrCode) {
+        this.clientId = clientId;
+        this.cityId = cityId;
+        this.qrCode = qrCode;
+    }
+
     public UUID getAccountId() { return accountId; }
     public UUID getClientId() { return clientId; }
     public UUID getCityId() { return cityId; }

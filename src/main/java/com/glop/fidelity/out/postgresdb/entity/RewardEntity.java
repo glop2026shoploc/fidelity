@@ -35,6 +35,13 @@ public class RewardEntity {
 
     protected RewardEntity() { }
 
+    public RewardEntity(UUID cityId, UUID shopId, String name, Integer pointsCost) {
+        this.cityId = cityId;
+        this.shopId = shopId;
+        this.name = name;
+        this.pointsCost = pointsCost;
+    }
+
     public UUID getRewardId() { return rewardId; }
     public UUID getCityId() { return cityId; }
     public UUID getShopId() { return shopId; }

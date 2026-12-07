@@ -20,6 +20,10 @@ public class TransactionTypeEntity {
 
     protected TransactionTypeEntity() { }
 
+    public TransactionTypeEntity(String name) {
+        this.name = name;
+    }
+
     public UUID getTransactionTypeId() { return transactionTypeId; }
     public String getName() { return name; }
 }
