@@ -45,7 +45,7 @@ class LoyaltyAccountControllerTest {
     }
 
     @Test
-    void testRquestWithoutTokenIsRejected() {
+    void testRequestWithoutTokenIsRejected() {
         given().when().get("/api/fidelity/account").then().statusCode(401);
     }
 
