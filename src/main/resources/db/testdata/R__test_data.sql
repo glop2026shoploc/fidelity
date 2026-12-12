@@ -2,14 +2,13 @@
 -- Le client_id vient de users/R__test_data.sql ; 501 est son user_id, 601 son client_id.
 
 INSERT INTO loyalty_account
-    (account_id, client_id, city_id, points_balance, qr_code, wallet_balance, is_vfp)
+    (account_id, client_id, city_id, points_balance, qr_code, is_vfp)
 VALUES
     ('00000000-0000-0000-0000-000000000901',
      '00000000-0000-0000-0000-000000000601',
      '00000000-0000-0000-0000-000000000102',
      150,
      'LOCAL-LILLE-CLIENT-601',
-     0,
      false)
 ON CONFLICT DO NOTHING;
 

@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -12,6 +13,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "loyalty_account")
+@Data
 public class LoyaltyAccountEntity {
     @Id @GeneratedValue
     @Column(name = "account_id")
@@ -29,9 +31,6 @@ public class LoyaltyAccountEntity {
     @Column(name = "qr_code", nullable = false, unique = true)
     private String qrCode;
 
-    @Column(name = "wallet_balance", nullable = false, precision = 10, scale = 2)
-    private BigDecimal walletBalance = BigDecimal.ZERO;
-
     @Column(name = "is_vfp", nullable = false)
     private boolean vfp;
 
@@ -45,10 +44,4 @@ public class LoyaltyAccountEntity {
         this.cityId = cityId;
         this.qrCode = qrCode;
     }
-
-    public UUID getAccountId() { return accountId; }
-    public UUID getClientId() { return clientId; }
-    public UUID getCityId() { return cityId; }
-    public Integer getPointsBalance() { return pointsBalance; }
-    public void setPointsBalance(Integer pointsBalance) { this.pointsBalance = pointsBalance; }
 }
