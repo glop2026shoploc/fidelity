@@ -30,7 +30,7 @@ class FidelityRepositoryTest {
     @Autowired RewardClientRepository redemptions;
 
     @Test
-    void persistsAccountRewardTransactionAndRedemption() {
+    void testPersistsAccountRewardTransactionAndRedemption() {
         UUID cityId = UUID.randomUUID();
         LoyaltyAccountEntity account = accounts.save(new LoyaltyAccountEntity(UUID.randomUUID(), cityId, "QR-test"));
         RewardEntity reward = rewards.save(new RewardEntity(cityId, UUID.randomUUID(), "Cadeau", 100));

@@ -12,6 +12,6 @@ public class LoyaltyAccountModel {
     private UUID id;
     private UUID clientId;
     private UUID cityId;
-    private Integer points;
+    private Integer pointsBalance;
     private boolean isVFP;
 }
