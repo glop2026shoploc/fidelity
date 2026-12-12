@@ -14,4 +14,6 @@ public interface LoyaltyAccountRepository extends JpaRepository<LoyaltyAccountEn
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select account from LoyaltyAccountEntity account where account.clientId = :clientId")
     Optional<LoyaltyAccountEntity> findByClientIdForUpdate(@Param("clientId") UUID clientId);
+
+    Optional<LoyaltyAccountEntity> findByClientId(UUID clientId);
 }
