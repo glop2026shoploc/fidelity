@@ -1,7 +1,11 @@
 server:
   port: 8082
+  servlet:
+    context-path: /api/fidelity
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: fidelity
   datasource:
