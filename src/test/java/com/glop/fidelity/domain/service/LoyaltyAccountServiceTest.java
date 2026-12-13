@@ -1,5 +1,6 @@
 package com.glop.fidelity.domain.service;
 
+import com.glop.fidelity.domain.exception.NoFidelityAccountException;
 import com.glop.fidelity.domain.model.LoyaltyAccountModel;
 import com.glop.fidelity.domain.port.out.LoyaltyAccountPortOut;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,10 +30,12 @@ class LoyaltyAccountServiceTest {
     @Test
     void testGetAccountReturnsAccountFromPortOut() {
         UUID clientId = UUID.randomUUID();
-        LoyaltyAccountModel account = new LoyaltyAccountModel(clientId, 150);
+        LoyaltyAccountModel account = new LoyaltyAccountModel();
+        account.setClientId(clientId);
+        account.setPointsBalance(150);
         when(loyaltyAccountPortOut.findByClientId(clientId)).thenReturn(Optional.of(account));
 
-        Optional<LoyaltyAccountModel> result = loyaltyAccountService.getAccount(clientId);
+        Optional<LoyaltyAccountModel> result = Optional.of(loyaltyAccountService.getAccount(clientId));
 
         assertThat(result).contains(account);
         verify(loyaltyAccountPortOut).findByClientId(clientId);
@@ -41,6 +46,6 @@ class LoyaltyAccountServiceTest {
         UUID clientId = UUID.randomUUID();
         when(loyaltyAccountPortOut.findByClientId(clientId)).thenReturn(Optional.empty());
 
-        assertThat(loyaltyAccountService.getAccount(clientId)).isEmpty();
+        assertThrows(NoFidelityAccountException.class,()->loyaltyAccountService.getAccount(clientId));
     }
 }

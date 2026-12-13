@@ -15,9 +15,24 @@ class LoyaltyAccountInMapperTest {
 
     @Test
     void testToPayloadExposesOnlyPointsBalance() {
-        LoyaltyAccountPayload payload = mapper.toPayload(new LoyaltyAccountModel(UUID.randomUUID(), 150));
-
-        assertThat(payload).isEqualTo(new LoyaltyAccountPayload(150));
+        UUID clientId = UUID.randomUUID();
+        UUID accountId = UUID.randomUUID();
+        UUID cityId = UUID.randomUUID();
+        LoyaltyAccountModel loyaltyAccountModel = new LoyaltyAccountModel();
+        loyaltyAccountModel.setClientId(UUID.randomUUID());
+        loyaltyAccountModel.setPointsBalance(150);
+        loyaltyAccountModel.setCityId(cityId);
+        loyaltyAccountModel.setVFP(true);
+        loyaltyAccountModel.setId(accountId);
+        loyaltyAccountModel.setClientId(clientId);
+        LoyaltyAccountPayload payload = mapper.toPayload(loyaltyAccountModel);
+        LoyaltyAccountPayload loyaltyAccountPayload = new LoyaltyAccountPayload();
+        loyaltyAccountPayload.setCityId(cityId);
+        loyaltyAccountPayload.setClientId(clientId);
+        loyaltyAccountPayload.setPointsBalance(150);
+        loyaltyAccountPayload.setLoyaltyAccountId(accountId);
+        loyaltyAccountPayload.setVFP(true);
+        assertThat(payload).isEqualTo(loyaltyAccountPayload);
     }
 
     @Test

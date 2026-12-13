@@ -46,7 +46,7 @@ class LoyaltyAccountControllerTest {
 
     @Test
     void testRequestWithoutTokenIsRejected() {
-        given().when().get("/api/fidelity/account").then().statusCode(401);
+        given().when().get("/api/fidelity/loyalty-account/account").then().statusCode(401);
     }
 
     @Test
@@ -57,7 +57,7 @@ class LoyaltyAccountControllerTest {
         loyaltyAccountRepository.save(account);
 
         given().header(HttpHeaders.AUTHORIZATION, "Bearer " + token(clientId, "CLIENT"))
-                .when().get("/api/fidelity/account")
+                .when().get("/api/fidelity/loyalty-account/account")
                 .then()
                 .statusCode(200)
                 .body("pointsBalance", equalTo(150));
@@ -66,7 +66,7 @@ class LoyaltyAccountControllerTest {
     @Test
     void testClientWithoutAccountGetsNotFound() {
         given().header(HttpHeaders.AUTHORIZATION, "Bearer " + token(UUID.randomUUID(), "CLIENT"))
-                .when().get("/api/fidelity/account")
+                .when().get("/api/fidelity/loyalty-account/account")
                 .then()
                 .statusCode(404);
     }
@@ -74,7 +74,7 @@ class LoyaltyAccountControllerTest {
     @Test
     void testUserWithoutClientIdIsForbidden() {
         given().header(HttpHeaders.AUTHORIZATION, "Bearer " + token(null, "SHOPKEEPER"))
-                .when().get("/api/fidelity/account")
+                .when().get("/api/fidelity/loyalty-account/account")
                 .then()
                 .statusCode(403);
     }
