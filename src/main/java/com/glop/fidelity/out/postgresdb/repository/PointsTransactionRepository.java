@@ -8,4 +8,6 @@ import java.util.UUID;
 
 public interface PointsTransactionRepository extends JpaRepository<PointsTransactionEntity, UUID> {
     List<PointsTransactionEntity> findByAccount_AccountIdOrderByDateTransactionDesc(UUID accountId);
+
+    boolean existsByOrderIdAndTransactionType_Name(UUID orderId, String transactionTypeName);
 }
