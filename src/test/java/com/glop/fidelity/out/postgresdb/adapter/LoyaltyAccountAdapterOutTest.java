@@ -35,7 +35,9 @@ class LoyaltyAccountAdapterOutTest {
     void testFindByClientIdMapsEntityToModel() {
         UUID clientId = UUID.randomUUID();
         LoyaltyAccountEntity entity = new LoyaltyAccountEntity(clientId, UUID.randomUUID(), "QR-1");
-        LoyaltyAccountModel model = new LoyaltyAccountModel(clientId, 150);
+        LoyaltyAccountModel model = new LoyaltyAccountModel();
+        model.setClientId(clientId);
+        model.setPointsBalance(150);
         when(loyaltyAccountRepository.findByClientId(clientId)).thenReturn(Optional.of(entity));
         when(loyaltyAccountOutMapper.toModel(entity)).thenReturn(model);
 

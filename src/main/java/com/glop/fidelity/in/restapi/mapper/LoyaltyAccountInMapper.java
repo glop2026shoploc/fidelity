@@ -10,5 +10,9 @@ import org.mapstruct.ReportingPolicy;
 public interface LoyaltyAccountInMapper {
 
     @Mapping(source = "pointsBalance", target = "pointsBalance")
+    @Mapping(target = "loyaltyAccountId", source = "id")
+    @Mapping(target = "clientId",  source = "clientId")
+    @Mapping(target = "cityId",  source = "cityId")
+    @Mapping(target = "VFP", source = "VFP")
     LoyaltyAccountPayload toPayload(LoyaltyAccountModel model);
 }

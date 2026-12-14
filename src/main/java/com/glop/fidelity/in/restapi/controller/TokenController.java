@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/fidelity")
+@RequestMapping()
 public class TokenController {
 
     @GetMapping("/me")

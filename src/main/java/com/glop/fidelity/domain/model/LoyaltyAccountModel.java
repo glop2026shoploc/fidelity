@@ -1,6 +1,17 @@
 package com.glop.fidelity.domain.model;
 
-import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-public record LoyaltyAccountModel(UUID clientId, int pointsBalance) {
+import java.util.UUID;
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+public class LoyaltyAccountModel {
+    private UUID id;
+    private UUID clientId;
+    private UUID cityId;
+    private Integer pointsBalance;
+    private boolean isVFP;
 }

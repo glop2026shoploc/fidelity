@@ -21,15 +21,15 @@ class LoyaltyAccountOutMapperTest {
 
         LoyaltyAccountModel model = mapper.toModel(entity);
 
-        assertThat(model.clientId()).isEqualTo(clientId);
-        assertThat(model.pointsBalance()).isEqualTo(150);
+        assertThat(model.getClientId()).isEqualTo(clientId);
+        assertThat(model.getPointsBalance()).isEqualTo(150);
     }
 
     @Test
     void testToModelKeepsDefaultBalanceOfZero() {
         LoyaltyAccountEntity entity = new LoyaltyAccountEntity(UUID.randomUUID(), UUID.randomUUID(), "QR-2");
 
-        assertThat(mapper.toModel(entity).pointsBalance()).isZero();
+        assertThat(mapper.toModel(entity).getPointsBalance()).isZero();
     }
 
     @Test

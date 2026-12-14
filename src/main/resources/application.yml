@@ -1,11 +1,13 @@
 server:
   port: 8082
+  servlet:
+    context-path: /api/fidelity
 
 spring:
-  application:
-    name: fidelity
   config:
     import: optional:file:.env[.properties]
+  application:
+    name: fidelity
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/fidelity}
     username: ${SPRING_DATASOURCE_USERNAME:fidelity}
