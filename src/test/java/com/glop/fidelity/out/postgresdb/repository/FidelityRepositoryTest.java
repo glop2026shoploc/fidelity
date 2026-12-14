@@ -45,4 +45,18 @@ class FidelityRepositoryTest {
         assertThat(transactions.findByAccount_AccountIdOrderByDateTransactionDesc(account.getAccountId())).hasSize(1);
         assertThat(redemptions.findByAccount_AccountId(account.getAccountId())).hasSize(1);
     }
+
+    @Test
+    void testExistsByOrderIdAndTransactionTypeNameMatchesOrderAndType() {
+        LoyaltyAccountEntity account = accounts.save(
+                new LoyaltyAccountEntity(UUID.randomUUID(), UUID.randomUUID(), "QR-order"));
+        TransactionTypeEntity redeem = transactionTypes.save(new TransactionTypeEntity("REDEEM"));
+        transactionTypes.save(new TransactionTypeEntity("EARN"));
+        UUID orderId = UUID.randomUUID();
+        transactions.save(new PointsTransactionEntity(account, redeem, -60, UUID.randomUUID(), orderId));
+
+        assertThat(transactions.existsByOrderIdAndTransactionType_Name(orderId, "REDEEM")).isTrue();
+        assertThat(transactions.existsByOrderIdAndTransactionType_Name(orderId, "EARN")).isFalse();
+        assertThat(transactions.existsByOrderIdAndTransactionType_Name(UUID.randomUUID(), "REDEEM")).isFalse();
+    }
 }
