@@ -7,4 +7,9 @@ import java.util.UUID;
 
 public interface LoyaltyAccountPortOut {
     Optional<LoyaltyAccountModel> findByClientId(UUID clientId);
+
+    /** Lit le compte en le verrouillant jusqu'à la fin de la transaction (deux paiements simultanés). */
+    Optional<LoyaltyAccountModel> findByClientIdForUpdate(UUID clientId);
+
+    void updatePointsBalance(UUID accountId, int pointsBalance);
 }

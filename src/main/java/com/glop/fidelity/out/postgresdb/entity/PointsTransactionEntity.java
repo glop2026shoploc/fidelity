@@ -36,14 +36,23 @@ public class PointsTransactionEntity {
     @Column(name = "date_transaction", nullable = false)
     private OffsetDateTime dateTransaction;
 
+    @Column(name = "order_id")
+    private UUID orderId;
+
     protected PointsTransactionEntity() { }
 
     public PointsTransactionEntity(LoyaltyAccountEntity account, TransactionTypeEntity transactionType,
                                    Integer points, UUID shopId) {
+        this(account, transactionType, points, shopId, null);
+    }
+
+    public PointsTransactionEntity(LoyaltyAccountEntity account, TransactionTypeEntity transactionType,
+                                   Integer points, UUID shopId, UUID orderId) {
         this.account = account;
         this.transactionType = transactionType;
         this.points = points;
         this.shopId = shopId;
+        this.orderId = orderId;
         this.dateTransaction = OffsetDateTime.now();
     }
 
@@ -53,4 +62,5 @@ public class PointsTransactionEntity {
     public Integer getPoints() { return points; }
     public UUID getShopId() { return shopId; }
     public OffsetDateTime getDateTransaction() { return dateTransaction; }
+    public UUID getOrderId() { return orderId; }
 }
