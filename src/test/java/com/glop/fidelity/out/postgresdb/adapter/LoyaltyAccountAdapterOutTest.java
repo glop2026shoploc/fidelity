@@ -1,5 +1,6 @@
 package com.glop.fidelity.out.postgresdb.adapter;
 
+import com.glop.fidelity.domain.exception.NoFidelityAccountException;
 import com.glop.fidelity.domain.model.LoyaltyAccountModel;
 import com.glop.fidelity.out.postgresdb.entity.LoyaltyAccountEntity;
 import com.glop.fidelity.out.postgresdb.mapper.LoyaltyAccountOutMapper;
@@ -14,6 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -51,5 +53,49 @@ class LoyaltyAccountAdapterOutTest {
 
         assertThat(loyaltyAccountAdapterOut.findByClientId(clientId)).isEmpty();
         verify(loyaltyAccountOutMapper, never()).toModel(any());
+    }
+
+    @Test
+    void testFindByClientIdForUpdateMapsLockedEntityToModel() {
+        UUID clientId = UUID.randomUUID();
+        LoyaltyAccountEntity entity = new LoyaltyAccountEntity(clientId, UUID.randomUUID(), "QR-1");
+        LoyaltyAccountModel model = new LoyaltyAccountModel();
+        model.setClientId(clientId);
+        when(loyaltyAccountRepository.findByClientIdForUpdate(clientId)).thenReturn(Optional.of(entity));
+        when(loyaltyAccountOutMapper.toModel(entity)).thenReturn(model);
+
+        assertThat(loyaltyAccountAdapterOut.findByClientIdForUpdate(clientId)).contains(model);
+        verify(loyaltyAccountRepository, never()).findByClientId(any());
+    }
+
+    @Test
+    void testFindByClientIdForUpdateReturnsEmptyWhenNoAccount() {
+        UUID clientId = UUID.randomUUID();
+        when(loyaltyAccountRepository.findByClientIdForUpdate(clientId)).thenReturn(Optional.empty());
+
+        assertThat(loyaltyAccountAdapterOut.findByClientIdForUpdate(clientId)).isEmpty();
+    }
+
+    @Test
+    void testUpdatePointsBalanceSavesNewBalance() {
+        UUID accountId = UUID.randomUUID();
+        LoyaltyAccountEntity entity = new LoyaltyAccountEntity(UUID.randomUUID(), UUID.randomUUID(), "QR-1");
+        entity.setPointsBalance(150);
+        when(loyaltyAccountRepository.findById(accountId)).thenReturn(Optional.of(entity));
+
+        loyaltyAccountAdapterOut.updatePointsBalance(accountId, 90);
+
+        assertThat(entity.getPointsBalance()).isEqualTo(90);
+        verify(loyaltyAccountRepository).save(entity);
+    }
+
+    @Test
+    void testUpdatePointsBalanceFailsWhenAccountMissing() {
+        UUID accountId = UUID.randomUUID();
+        when(loyaltyAccountRepository.findById(accountId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> loyaltyAccountAdapterOut.updatePointsBalance(accountId, 90))
+                .isInstanceOf(NoFidelityAccountException.class);
+        verify(loyaltyAccountRepository, never()).save(any());
     }
 }
