@@ -1,0 +1,29 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /api/fidelity
+
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: fidelity
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/fidelity}
+    username: ${SPRING_DATASOURCE_USERNAME:fidelity}
+    password: ${SPRING_DATASOURCE_PASSWORD:fidelity}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    # db/data : contenu du site, chargé partout. db/testdata (comptes, commandes de test) : profil local seulement
+    locations: classpath:db/migration,classpath:db/data
+    # Un script répétable supprimé ou déplacé ne bloque pas le démarrage
+    ignore-migration-patterns: "*:missing,*:future"
+    validate-on-migrate: true
+
+app:
+  secret-key: ${APP_SECRET_KEY:}

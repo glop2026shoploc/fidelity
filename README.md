@@ -27,6 +27,7 @@ Les ports et packages sont prêts à accueillir les fonctionnalités métier du 
 - [Lancer l'application en local](#lancer-lapplication-en-local)
 - [Arrêter](#arrêter)
 - [Base de données](#base-de-données)
+- [Données](#données)
 - [Configuration](#configuration)
 - [Tests et build](#tests-et-build)
 - [Docker et CI](#docker-et-ci)
@@ -52,6 +53,7 @@ Maven n'a pas besoin d'être installé : utiliser `./mvnw` (ou `mvnw.cmd` sous W
 ```bash
 git clone https://github.com/glop2026shoploc/fidelity.git
 cd fidelity
+cp .env.example .env         # puis compléter APP_SECRET_KEY (voir Configuration)
 # Pas besoin de docker compose up -d qui démarre PostgreSQL car nous avons la dépendance spring compose
 ./mvnw spring-boot:run      # démarre l'application
 ```
@@ -84,7 +86,7 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-**Ce que ça fait :** compile le code et démarre Spring Boot sur le port **8082**. Au démarrage, l'application se connecte à la base et **Flyway** applique les migrations SQL manquantes (`src/main/resources/db/migration`).
+**Ce que ça fait :** compile le code et démarre Spring Boot sur le port **8082**. Au démarrage, l'application se connecte à la base et **Flyway** applique les migrations SQL manquantes et charge les données (voir [Données](#données)).
 
 ### 3. Vérifier
 
@@ -120,29 +122,42 @@ Console SQL :
 docker compose exec fidelity-db psql -U fidelity -d fidelity
 ```
 
+---
+
+## Données
+
+Flyway lit trois dossiers de `src/main/resources/db/` (scripts répétables `R__…sql` pour les données : rejoués quand leur contenu change, `ON CONFLICT DO NOTHING` contre les doublons) :
+
+| Dossier | Contenu | Chargé |
+|---|---|---|
+| `migration` | structure de la base (`V…sql`, jamais modifiés après merge) | partout |
+| `data` | **contenu du site** : récompenses des commerces de Lille, compte fidélité de Jean Dupont (60 points) | partout : dev, Docker, serveur |
+| `testdata` | **données pour tester** : compte fidélité de Julie (150 points) et son historique de points | en dev seulement (profil `local`) |
+
+Règle : « ça doit apparaître sur le site ? » → `data`. « c'est pour tester ? » → `testdata`. Pour modifier une ligne déjà chargée, ajouter un `UPDATE` dans le script (un `INSERT` existant n'est pas rejoué sur une ligne qui existe).
 
 ---
 
 ## Configuration
 
-Fichier `src/main/resources/application.yml` (ou `.properties`). Les valeurs sont écrites ainsi :
+L'application lit un fichier **`.env`** à la racine du repo (`spring.config.import: optional:file:.env`). Il n'est **jamais commité** : le créer à partir du modèle.
 
-```yaml
-spring:
-  datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/fidelity}
-    username: ${SPRING_DATASOURCE_USERNAME:fidelity}
-    password: ${SPRING_DATASOURCE_PASSWORD:fidelity}
-server:
-  port: 8082
+```bash
+cp .env.example .env
 ```
 
-`${VARIABLE:valeur}` = « la variable d'environnement si elle existe, sinon la valeur par défaut ».
+| Variable | Rôle | En dev |
+|---|---|---|
+| `APP_SECRET_KEY` | clé de signature des JWT, **la même** dans users, catalogue, commande et fidelity (32 caractères minimum) | obligatoire |
+| `spring.profiles.active=local` | active le profil `local` : ajoute les données de test (`db/testdata`) | à mettre |
+| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | connexion à la base | valeurs par défaut = base du `compose.yaml` (`localhost:5433`) |
 
-| Où tourne l'app | Valeurs utilisées |
+`${VARIABLE:valeur}` dans `application.yml` = « la variable si elle existe, sinon la valeur par défaut ».
+
+| Où tourne l'app | Configuration utilisée |
 |---|---|
-| IDE / `./mvnw` | valeurs par défaut → base du `compose.yaml` |
-| Docker (glop-infra, prod) | variables `SPRING_DATASOURCE_*` et `SERVER_PORT=8080` définies dans `glop-infra/fidelity/docker-compose.yml` |
+| IDE / `./mvnw` | `.env` du repo + valeurs par défaut de `application.yml` (et `application-local.yml` avec le profil `local`) |
+| Docker (glop-infra, serveur) | variables du `glop-infra/fidelity/docker-compose.yml` et de son `.env` ; pas de profil `local` |
 
 Le code ne change jamais d'un environnement à l'autre : seules les variables changent.
 
@@ -156,9 +171,7 @@ Le code ne change jamais d'un environnement à l'autre : seules les variables ch
 | `./mvnw clean package` | compile + tests + crée le jar dans `target/` |
 | `./mvnw clean package -DskipTests` | crée le jar sans lancer les tests |
 
-Les tests d'intégration (`@SpringBootTest`) ont besoin d'une base PostgreSQL :
-- **avec Testcontainers** : un PostgreSQL temporaire est lancé automatiquement (Docker doit tourner) ;
-- **sinon** : la CI fournit une base, et en local il faut avoir lancé `docker compose up -d` avant.
+Les tests utilisent une base **H2 en mémoire** (propriétés des `@SpringBootTest`, Flyway désactivé) : pas besoin de Docker.
 
 ---
 
