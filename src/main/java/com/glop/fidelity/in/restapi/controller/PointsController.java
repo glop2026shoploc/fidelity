@@ -53,7 +53,7 @@ public class PointsController {
     public void earnPoints(@PathVariable UUID clientId, @RequestBody PointsOperationPayload request,
                            @AuthenticationPrincipal AuthenticatedUser user) {
         checkOwner(clientId, user);
-        pointsPortIn.earnPoints(clientId, request.getShopId(), request.getOrderId(), request.getPoints());
+        pointsPortIn.earnPoints(clientId, user.cityId(), request.getShopId(), request.getOrderId(), request.getPoints());
     }
 
     private static void checkOwner(UUID clientId, AuthenticatedUser user) {
