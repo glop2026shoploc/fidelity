@@ -7,6 +7,7 @@ import com.glop.fidelity.out.postgresdb.mapper.LoyaltyAccountOutMapper;
 import com.glop.fidelity.out.postgresdb.repository.LoyaltyAccountRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -97,5 +98,24 @@ class LoyaltyAccountAdapterOutTest {
         assertThatThrownBy(() -> loyaltyAccountAdapterOut.updatePointsBalance(accountId, 90))
                 .isInstanceOf(NoFidelityAccountException.class);
         verify(loyaltyAccountRepository, never()).save(any());
+    }
+
+    /** Test généré par IA **/
+    @Test
+    void testCreateSavesEmptyAccountWithQrCode() {
+        UUID clientId = UUID.randomUUID();
+        UUID cityId = UUID.randomUUID();
+        LoyaltyAccountModel model = new LoyaltyAccountModel();
+        when(loyaltyAccountRepository.saveAndFlush(any(LoyaltyAccountEntity.class))).thenAnswer(call -> call.getArgument(0));
+        when(loyaltyAccountOutMapper.toModel(any(LoyaltyAccountEntity.class))).thenReturn(model);
+
+        assertThat(loyaltyAccountAdapterOut.create(clientId, cityId)).isSameAs(model);
+
+        ArgumentCaptor<LoyaltyAccountEntity> saved = ArgumentCaptor.forClass(LoyaltyAccountEntity.class);
+        verify(loyaltyAccountRepository).saveAndFlush(saved.capture());
+        assertThat(saved.getValue().getClientId()).isEqualTo(clientId);
+        assertThat(saved.getValue().getCityId()).isEqualTo(cityId);
+        assertThat(saved.getValue().getPointsBalance()).isZero();
+        assertThat(saved.getValue().getQrCode()).isNotBlank();
     }
 }

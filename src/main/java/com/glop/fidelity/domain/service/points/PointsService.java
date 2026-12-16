@@ -60,9 +60,17 @@ public class PointsService implements PointsPortIn {
                 new PointsTransactionModel(account.getId(), PointsOperationType.EARN, points, shopId, orderId));
     }
 
+    /**
+     * Verrouille le compte du client jusqu'à la fin de la transaction.
+     * S'il n'existe pas, il est ouvert dans la ville {@code cityId} ; sans ville, 404.
+     */
     private LoyaltyAccountModel lockAccount(UUID clientId, UUID cityId) {
-        return loyaltyAccountPortOut.findByClientIdForUpdate(clientId)
-                .orElseGet(() -> loyaltyAccountPortOut.create(clientId, cityId));
+        return loyaltyAccountPortOut.findByClientIdForUpdate(clientId).orElseGet(() -> {
+            if (cityId == null) {
+                throw new NoFidelityAccountException();
+            }
+            return loyaltyAccountPortOut.create(clientId, cityId);
+        });
     }
 
     private static void checkOperation(UUID shopId, UUID orderId, int points) {

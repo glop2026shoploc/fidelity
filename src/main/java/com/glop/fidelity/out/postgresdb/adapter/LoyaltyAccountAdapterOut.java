@@ -39,4 +39,11 @@ public class LoyaltyAccountAdapterOut implements LoyaltyAccountPortOut {
         account.setPointsBalance(pointsBalance);
         loyaltyAccountRepository.save(account);
     }
+
+    @Override
+    public LoyaltyAccountModel create(UUID clientId, UUID cityId) {
+        String qrCode = UUID.randomUUID().toString();
+        LoyaltyAccountEntity account = loyaltyAccountRepository.saveAndFlush(new LoyaltyAccountEntity(clientId, cityId, qrCode));
+        return loyaltyAccountOutMapper.toModel(account);
+    }
 }
