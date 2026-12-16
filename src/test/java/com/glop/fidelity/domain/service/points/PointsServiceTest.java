@@ -33,6 +33,7 @@ class PointsServiceTest {
     private static final UUID CLIENT_ID = UUID.randomUUID();
     private static final UUID SHOP_ID = UUID.randomUUID();
     private static final UUID ORDER_ID = UUID.randomUUID();
+    private static final UUID CITY_ID = UUID.randomUUID();
 
     @Mock
     LoyaltyAccountPortOut loyaltyAccountPortOut;
@@ -133,7 +134,7 @@ class PointsServiceTest {
     void testEarnPointsCreditsBalanceAndRecordsEarn() {
         when(loyaltyAccountPortOut.findByClientIdForUpdate(CLIENT_ID)).thenReturn(Optional.of(account(150)));
 
-        pointsService.earnPoints(CLIENT_ID, SHOP_ID, ORDER_ID, 12);
+        pointsService.earnPoints(CLIENT_ID, CITY_ID, SHOP_ID, ORDER_ID, 12);
 
         verify(loyaltyAccountPortOut).updatePointsBalance(ACCOUNT_ID, 162);
         verify(pointsTransactionPortOut).save(
@@ -145,7 +146,7 @@ class PointsServiceTest {
         when(loyaltyAccountPortOut.findByClientIdForUpdate(CLIENT_ID)).thenReturn(Optional.of(account(150)));
         when(pointsTransactionPortOut.existsForOrder(ORDER_ID, PointsOperationType.EARN)).thenReturn(true);
 
-        pointsService.earnPoints(CLIENT_ID, SHOP_ID, ORDER_ID, 12);
+        pointsService.earnPoints(CLIENT_ID, CITY_ID, SHOP_ID, ORDER_ID, 12);
 
         verify(loyaltyAccountPortOut, never()).updatePointsBalance(any(), anyInt());
         verify(pointsTransactionPortOut, never()).save(any());
@@ -153,12 +154,35 @@ class PointsServiceTest {
 
     @Test
     void testEarnPointsRejectsNegativePoints() {
-        assertThatThrownBy(() -> pointsService.earnPoints(CLIENT_ID, SHOP_ID, ORDER_ID, -5))
+        assertThatThrownBy(() -> pointsService.earnPoints(CLIENT_ID, CITY_ID, SHOP_ID, ORDER_ID, -5))
                 .isInstanceOf(InvalidPointsOperationException.class);
         verifyNoInteractions(loyaltyAccountPortOut, pointsTransactionPortOut);
     }
 
     private static LoyaltyAccountModel account(int pointsBalance) {
         return new LoyaltyAccountModel(ACCOUNT_ID, CLIENT_ID, UUID.randomUUID(), pointsBalance, false);
+    }
+
+    @Test
+    void testEarnPointsOpensAccountOnFirstEarn() {
+        when(loyaltyAccountPortOut.findByClientIdForUpdate(CLIENT_ID)).thenReturn(Optional.empty());
+        when(loyaltyAccountPortOut.create(CLIENT_ID, CITY_ID)).thenReturn(account(0));
+
+        pointsService.earnPoints(CLIENT_ID, CITY_ID, SHOP_ID, ORDER_ID, 12);
+
+        verify(loyaltyAccountPortOut).create(CLIENT_ID, CITY_ID);
+        verify(loyaltyAccountPortOut).updatePointsBalance(ACCOUNT_ID, 12);
+        verify(pointsTransactionPortOut).save(
+                new PointsTransactionModel(ACCOUNT_ID, PointsOperationType.EARN, 12, SHOP_ID, ORDER_ID));
+    }
+
+    @Test
+    void testEarnPointsWithoutAccountNorCityFails() {
+        when(loyaltyAccountPortOut.findByClientIdForUpdate(CLIENT_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> pointsService.earnPoints(CLIENT_ID, null, SHOP_ID, ORDER_ID, 12))
+                .isInstanceOf(NoFidelityAccountException.class);
+        verify(loyaltyAccountPortOut, never()).create(any(), any());
+        verify(pointsTransactionPortOut, never()).save(any());
     }
 }

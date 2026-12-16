@@ -37,6 +37,7 @@ import static org.hamcrest.Matchers.equalTo;
 class PointsControllerTest {
 
     private static final UUID SHOP_ID = UUID.randomUUID();
+    private static final UUID  CITY_ID = UUID.randomUUID();
 
     @LocalServerPort
     int port;
@@ -183,17 +184,24 @@ class PointsControllerTest {
     }
 
     @Test
-    void testEarnPointsWithoutAccountReturnsNotFound() {
+    void testEarnPointsWithoutAccountOpensAccount() {
         UUID clientWithoutAccount = UUID.randomUUID();
+        UUID orderId = UUID.randomUUID();
 
         asClient(clientWithoutAccount)
                 .contentType(ContentType.JSON)
-                .body(operation(UUID.randomUUID(), 12))
+                .body(operation(orderId, 12))
                 .when().post("/clients/{clientId}/points/earn", clientWithoutAccount)
                 .then()
-                .statusCode(404);
+                .statusCode(204);
 
-        assertThat(transactions()).isEmpty();
+        LoyaltyAccountEntity account = loyaltyAccountRepository.findByClientId(clientWithoutAccount).orElseThrow();
+        assertThat(account.getPointsBalance()).isEqualTo(12);
+        assertThat(account.getCityId()).isEqualTo(CITY_ID);
+        assertThat(account.getQrCode()).isNotBlank();
+        List<Object[]> transactions = transactions();
+        assertThat(transactions).hasSize(1);
+        assertThat(transactions.getFirst()).containsExactly("EARN", 12, orderId, SHOP_ID);
     }
 
     @Test
@@ -242,7 +250,7 @@ class PointsControllerTest {
                 .subject("client@test.fr")
                 .claim("userId", UUID.randomUUID().toString())
                 .claim("clientId", client.toString())
-                .claim("cityId", UUID.randomUUID().toString())
+                .claim("cityId", CITY_ID.toString())
                 .claim("role", "CLIENT")
                 .signWith(jwtKey)
                 .compact();

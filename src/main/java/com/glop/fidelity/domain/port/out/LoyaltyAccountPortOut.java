@@ -12,4 +12,6 @@ public interface LoyaltyAccountPortOut {
     Optional<LoyaltyAccountModel> findByClientIdForUpdate(UUID clientId);
 
     void updatePointsBalance(UUID accountId, int pointsBalance);
+
+    LoyaltyAccountModel create(UUID clientId, UUID cityId);
 }

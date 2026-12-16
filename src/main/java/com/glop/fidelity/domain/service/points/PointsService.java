@@ -34,7 +34,7 @@ public class PointsService implements PointsPortIn {
     @Override
     public void spendPoints(UUID clientId, UUID shopId, UUID orderId, int points) {
         checkOperation(shopId, orderId, points);
-        LoyaltyAccountModel account = lockAccount(clientId);
+        LoyaltyAccountModel account = lockAccount(clientId, null);
         // Appel rejoué par le service commande : la commande est déjà débitée
         if (pointsTransactionPortOut.existsForOrder(orderId, PointsOperationType.REDEEM)) {
             return;
@@ -49,9 +49,9 @@ public class PointsService implements PointsPortIn {
     }
 
     @Override
-    public void earnPoints(UUID clientId, UUID shopId, UUID orderId, int points) {
+    public void earnPoints(UUID clientId, UUID cityId, UUID shopId, UUID orderId, int points) {
         checkOperation(shopId, orderId, points);
-        LoyaltyAccountModel account = lockAccount(clientId);
+        LoyaltyAccountModel account = lockAccount(clientId, cityId);
         if (pointsTransactionPortOut.existsForOrder(orderId, PointsOperationType.EARN)) {
             return;
         }
@@ -60,8 +60,17 @@ public class PointsService implements PointsPortIn {
                 new PointsTransactionModel(account.getId(), PointsOperationType.EARN, points, shopId, orderId));
     }
 
-    private LoyaltyAccountModel lockAccount(UUID clientId) {
-        return loyaltyAccountPortOut.findByClientIdForUpdate(clientId).orElseThrow(NoFidelityAccountException::new);
+    /**
+     * Verrouille le compte du client jusqu'à la fin de la transaction.
+     * S'il n'existe pas, il est ouvert dans la ville {@code cityId} ; sans ville, 404.
+     */
+    private LoyaltyAccountModel lockAccount(UUID clientId, UUID cityId) {
+        return loyaltyAccountPortOut.findByClientIdForUpdate(clientId).orElseGet(() -> {
+            if (cityId == null) {
+                throw new NoFidelityAccountException();
+            }
+            return loyaltyAccountPortOut.create(clientId, cityId);
+        });
     }
 
     private static void checkOperation(UUID shopId, UUID orderId, int points) {

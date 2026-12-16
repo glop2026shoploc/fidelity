@@ -8,5 +8,5 @@ public interface PointsPortIn {
 
     void spendPoints(UUID clientId, UUID shopId, UUID orderId, int points);
 
-    void earnPoints(UUID clientId, UUID shopId, UUID orderId, int points);
+    void earnPoints(UUID clientId, UUID cityId, UUID shopId, UUID orderId, int points);
 }
